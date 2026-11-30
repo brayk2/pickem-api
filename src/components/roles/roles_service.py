@@ -1,4 +1,4 @@
-from peewee import DoesNotExist, IntegrityError
+from peewee import DoesNotExist, IntegrityError, fn
 from typing import List
 
 from src.components.user.user_exceptions import UserNotFoundException
@@ -86,7 +86,9 @@ class RolesService(BaseService):
         """
         self.logger.info(f"Adding user '{username}' to role '{role_name}'")
 
-        user = UserModel.get_or_none(UserModel.username == username)
+        user = UserModel.get_or_none(
+            fn.LOWER(UserModel.username) == username.strip().lower()
+        )
         if not user:
             self.logger.error(f"User '{username}' not found.")
             raise UserNotFoundException(username=username)
@@ -130,4 +132,3 @@ class RolesService(BaseService):
         role_dtos = [RoleDto.model_validate(role) for role in roles]
         self.logger.info(f"Retrieved {len(role_dtos)} roles.")
         return role_dtos
-

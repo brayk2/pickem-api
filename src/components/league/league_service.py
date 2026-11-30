@@ -1,4 +1,4 @@
-from peewee import DoesNotExist, IntegrityError
+from peewee import DoesNotExist, IntegrityError, fn
 
 from src.security.security_models import LeagueClaim
 from src.components.league.league_exceptions import (
@@ -71,7 +71,9 @@ class LeagueService(BaseService):
     def _get_user(self, username: str) -> UserModel:
         """A typo'd username is a 404, not an uncaught DoesNotExist -> 500."""
         try:
-            return UserModel.get(UserModel.username == username)
+            return UserModel.get(
+                fn.LOWER(UserModel.username) == username.strip().lower()
+            )
         except DoesNotExist:
             self.logger.error(f"User '{username}' not found")
             raise UserNotFoundException(username=username)

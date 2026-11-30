@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Path
 from starlette import status
 
@@ -13,6 +15,7 @@ from src.components.pick.pick_models import (
     UserPicksDto,
 )
 from src.components.pick.pick_service import PickService
+from src.models.base_models import Username
 
 picks_router = APIRouter(
     prefix="/pick",
@@ -102,7 +105,9 @@ async def revert_override(
 async def get_player_override_history(
     league_id: int,
     year: int,
-    username: str = Path(description="The player whose override history to read."),
+    username: Annotated[
+        Username, Path(description="The player whose override history to read.")
+    ],
     _: DecodedToken = Depends(LeaguePermission.commissioner),
     pick_service: PickService = Depends(PickService.create),
 ):
@@ -141,7 +146,7 @@ async def get_player_picks_for_week(
     league_id: int,
     year: int,
     week_number: int,
-    username: str = Path(description="The player whose picks to read."),
+    username: Annotated[Username, Path(description="The player whose picks to read.")],
     _: DecodedToken = Depends(LeaguePermission.commissioner),
     pick_service: PickService = Depends(PickService.create),
 ):
@@ -171,7 +176,9 @@ async def override_player_picks(
     league_id: int,
     year: int,
     week_number: int,
-    username: str = Path(description="The player whose picks to replace."),
+    username: Annotated[
+        Username, Path(description="The player whose picks to replace.")
+    ],
     token: DecodedToken = Depends(LeaguePermission.commissioner),
     pick_service: PickService = Depends(PickService.create),
 ):

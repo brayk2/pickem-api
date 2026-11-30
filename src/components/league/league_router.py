@@ -15,6 +15,7 @@ from src.components.league.league_models import (
 from src.components.league.league_service import LeagueService
 from src.components.standings.standings_models import LeagueSeasonStandingsDto
 from src.components.standings.standings_service import StandingsService
+from src.models.base_models import Username
 
 league_router = APIRouter(prefix="/league", tags=["Leagues"])
 
@@ -124,7 +125,7 @@ async def add_member(
 async def remove_member(
     league_id: int,
     year: int,
-    username: str,
+    username: Username,
     _: DecodedToken = Depends(LeaguePermission.commissioner),
     league_service: LeagueService = Depends(LeagueService.create),
 ):

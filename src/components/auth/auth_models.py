@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, EmailStr
 
-from src.models.base_models import BaseDto
+from src.models.base_models import BaseDto, Username
 
 
 # Pydantic models
@@ -24,10 +24,11 @@ class PasswordResetConfirmResponse(BaseDto):
 class PasswordResetErrorResponse(BaseDto):
     detail: str
 
+
 class TokenRefreshRequest(BaseModel):
     refresh_token: str
 
 
 class LoginRequest(BaseModel):
-    username: str
+    username: Username
     password: str

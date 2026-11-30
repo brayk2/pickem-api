@@ -2,7 +2,7 @@ from enum import StrEnum
 
 from pydantic import Field
 
-from src.models.base_models import BaseDto
+from src.models.base_models import BaseDto, Username
 
 
 class LeagueRole(StrEnum):
@@ -37,7 +37,7 @@ class LeagueMemberDto(BaseDto):
 
 
 class AddLeagueMemberRequest(BaseDto):
-    username: str
+    username: Username
     role: LeagueRole = LeagueRole.Member
 
 

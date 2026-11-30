@@ -35,7 +35,7 @@ from src.models.db_models import (
     LeagueSeasonModel,
     TeamModel,
 )
-from peewee import DoesNotExist
+from peewee import DoesNotExist, fn
 from src.components.pick.pick_exceptions import (
     InvalidGameIDException,
     InvalidSlateException,
@@ -859,7 +859,9 @@ class PickService(BaseService):
     def _get_user(self, username: str) -> UserModel:
         """A typo'd username is a 404, not an uncaught DoesNotExist -> 500."""
         try:
-            return UserModel.get(UserModel.username == username)
+            return UserModel.get(
+                fn.LOWER(UserModel.username) == username.strip().lower()
+            )
         except DoesNotExist:
             self.logger.error(f"User '{username}' not found")
             raise UserNotFoundException(username=username)

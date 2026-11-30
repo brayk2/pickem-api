@@ -1,6 +1,6 @@
 import asyncio
 
-from peewee import JOIN
+from peewee import JOIN, fn
 
 from src.components.results.results_models import (
     UserPickResultsDto,
@@ -231,7 +231,7 @@ class ResultsService(BaseService):
         if week_condition is not None:
             conditions.append(week_condition)
         if user:
-            conditions.append(_user.username == user)
+            conditions.append(fn.LOWER(_user.username) == user.strip().lower())
 
         return self._grade(self._graded_picks_query(conditions))
 

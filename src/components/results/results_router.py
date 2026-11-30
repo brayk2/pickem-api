@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Query
 
 from src.security.security_models import DecodedToken
@@ -12,6 +14,7 @@ from src.components.results.results_service import ResultsService
 from src.components.results.results_stats_models import WeekStatsDto
 from src.components.results.results_stats_service import ResultsStatsService
 from src.components.spread.spread_service import SpreadService
+from src.models.base_models import Username
 
 results_router = APIRouter(
     prefix="/results",
@@ -36,10 +39,10 @@ async def get_user_pick_results(
 async def get_season_user_pick_results(
     league_id: int,
     year: int,
-    username: str | None = Query(
-        default=None,
-        description="Whose season to read. Defaults to the caller's own.",
-    ),
+    username: Annotated[
+        Username | None,
+        Query(description="Whose season to read. Defaults to the caller's own."),
+    ] = None,
     results_service: ResultsService = Depends(ResultsService.create),
     token: DecodedToken = Depends(LeaguePermission.league_member),
 ):

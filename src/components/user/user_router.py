@@ -11,6 +11,7 @@ from src.components.user.user_models import (
 )
 from src.components.user.user_service import UserService
 from src.security.oauth_service import OAuthService
+from src.models.base_models import Username
 
 user_router = APIRouter(
     prefix="/user", tags=["User"], dependencies=[Depends(PermissionChecker.authenticated)]
@@ -50,7 +51,7 @@ async def create_user(
 
 @user_router.post("/{username}/reset-password", status_code=status.HTTP_200_OK)
 async def reset_password(
-    username: str,
+    username: Username,
     user_service: UserService = Depends(UserService.create),
     _: DecodedToken = Depends(PermissionChecker.admin),
 ):
@@ -69,7 +70,7 @@ async def add_role_to_user(
 
 @user_router.delete("/{username}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(
-    username: str,
+    username: Username,
     user_service: UserService = Depends(UserService.create),
     _: DecodedToken = Depends(PermissionChecker.admin),
 ):
@@ -100,7 +101,7 @@ async def update_password(
     response_model_exclude={"is_admin"},
 )
 async def update_user_profile(
-    username: str,
+    username: Username,
     request: UpdateUserRequest,
     user_service: UserService = Depends(UserService.create),
     token: DecodedToken = Depends(PermissionChecker.authenticated),
@@ -122,7 +123,7 @@ async def get_user_from_token(
 
 @user_router.get("/{username}", status_code=status.HTTP_200_OK, response_model=UserDto)
 async def get_user(
-    username: str,
+    username: Username,
     user_service: UserService = Depends(UserService.create),
 ):
     return user_service.get_user(username=username)
