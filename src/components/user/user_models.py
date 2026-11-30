@@ -1,6 +1,6 @@
 from pydantic import EmailStr, ConfigDict, Field, computed_field, field_validator
 
-from src.models.base_models import BaseDto
+from src.models.base_models import BaseDto, Username
 
 
 # class CreateUserDto(BaseDto):
@@ -36,7 +36,7 @@ class CreateUserDto(BaseDto):
 
 
 class UpdateUserRequest(BaseDto):
-    username: str | None = None
+    username: Username | None = None
     first_name: str | None = None
     last_name: str | None = None
 
@@ -47,7 +47,7 @@ class UpdateUserPasswordRequest(BaseDto):
 
 
 class AddRoleDto(BaseDto):
-    username: str
+    username: Username
     role: str
 
 
@@ -70,4 +70,3 @@ class UserDto(BaseDto):
     @property
     def is_admin(self) -> bool:
         return "admin" in self.groups
-

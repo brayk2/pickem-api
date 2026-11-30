@@ -1,4 +1,4 @@
-from peewee import DoesNotExist, IntegrityError
+from peewee import DoesNotExist, IntegrityError, fn
 from src.security.security_models import DecodedToken
 from src.security.security_exceptions import InvalidTokenException
 from src.components.email.email_models import EmailMessage
@@ -52,7 +52,11 @@ class UserService(BaseService):
         """
         self.logger.info(f"Fetching user by username: {username}")
         try:
-            user = UserModel.get(username=username)
+            # Case-insensitive: usernames are lowercase now, but accounts made
+            # before that may still hold capitals and must keep resolving.
+            user = UserModel.get(
+                fn.LOWER(UserModel.username) == (username or "").strip().lower()
+            )
             self.logger.info(f"User '{username}' found.")
             return user
         except DoesNotExist:
@@ -212,7 +216,7 @@ class UserService(BaseService):
         raise UserNotFoundException(username=username)
 
     def _validate_current_user(self, username: str, token: DecodedToken):
-        if token.sub != username:
+        if token.sub.lower() != username.strip().lower():
             self.logger.warning(
                 f"user {token.sub} is attempting to update a user profile that is not theirs"
             )
