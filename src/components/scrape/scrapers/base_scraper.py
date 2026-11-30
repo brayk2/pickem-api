@@ -40,7 +40,14 @@ class BaseScraper(BaseService):
         """
         self.logger.info(f"generating dynamic soup: {url}")
         # Imported here, not at module load: every cold start would pay for it.
-        from playwright.sync_api import sync_playwright
+        # It is also optional -- left out of the API Lambda zip for size.
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as e:
+            raise RuntimeError(
+                "Dynamic scraping needs playwright, which is not installed here. "
+                "Install the package with the `scraper` extra."
+            ) from e
 
         with sync_playwright() as p:
             browser = p.chromium.launch()

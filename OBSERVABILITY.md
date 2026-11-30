@@ -126,7 +126,9 @@ JWT handling in `src/security/oauth_service.py`:
 ## Cold start trims
 
 `playwright` (scraper) and `imageio` (team image) are imported inside the
-functions that use them, not at module load. See [Open issues](#open-issues)
+functions that use them, not at module load. `playwright` is also an optional
+extra (`scraper`): the API Lambda zip leaves it out, and the Docker image
+installs it with `--extras scraper`. See [Open issues](#open-issues)
 for why cold starts are still slow.
 
 ## AWS configuration
